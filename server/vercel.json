@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci --omit=dev",
+  "outputDirectory": "public",
+  "routes": [
+    { "src": "^/api/(.*)$", "dest": "/api/router?__webcuoi_api_path=$1" },
+    { "handle": "filesystem" }
+  ]
+}

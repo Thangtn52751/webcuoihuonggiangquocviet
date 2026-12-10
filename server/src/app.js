@@ -20,6 +20,7 @@ const configuredOrigins = (
     'http://localhost:5000',
     'http://localhost:8080',
     'https://webcuoihuonggiangquocviet.vercel.app',
+    'https://webcuoihuonggiangquocviet-webcuoi-beige.vercel.app',
   ].join(',')
 )
   .split(',')
