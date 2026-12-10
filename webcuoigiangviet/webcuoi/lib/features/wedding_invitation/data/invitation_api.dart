@@ -9,15 +9,15 @@ class InvitationApi {
 
   static const _baseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'https://webcuoi-khac-chinh.vercel.app/api',
+    defaultValue: 'https://webcuoihuonggiangquocviet.vercel.app/api',
   );
   static const slug = String.fromEnvironment(
     'INVITATION_SLUG',
-    defaultValue: 'minimalism-nau-demo',
+    defaultValue: 'quoc-viet-huong-giang',
   );
   static const albumSlug = String.fromEnvironment(
     'ALBUM_INVITATION_SLUG',
-    defaultValue: 'quoc-viet-huong-giang',
+    defaultValue: slug,
   );
   static final _client = http.Client();
 

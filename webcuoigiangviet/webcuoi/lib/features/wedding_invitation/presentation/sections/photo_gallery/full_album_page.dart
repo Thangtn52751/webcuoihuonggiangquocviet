@@ -33,9 +33,12 @@ class _FullAlbumPageState extends State<FullAlbumPage> {
   final _saving = <String>{};
   final _downloading = <int>{};
   final _likeRevision = ValueNotifier(0);
+  final _albumScroll = ScrollController();
+  final _statisticsHeading = GlobalKey();
   bool _loading = true;
   bool _loadFailed = false;
   bool _exporting = false;
+  bool _showAllRanks = false;
 
   @override
   void initState() {
@@ -46,6 +49,7 @@ class _FullAlbumPageState extends State<FullAlbumPage> {
   @override
   void dispose() {
     _likeRevision.dispose();
+    _albumScroll.dispose();
     super.dispose();
   }
 
@@ -241,10 +245,26 @@ class _FullAlbumPageState extends State<FullAlbumPage> {
     ),
   );
 
-  Future<void> _openStatistics() async {
-    await _loadLikes();
-    if (!mounted || _loadFailed) return;
+  Future<void> _scrollToStatistics() async {
+    if (!_albumScroll.hasClients) return;
+    if (_statisticsHeading.currentContext == null) {
+      await _albumScroll.animateTo(
+        0,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOutCubic,
+      );
+    }
+    final heading = _statisticsHeading.currentContext;
+    if (heading != null && heading.mounted) {
+      await Scrollable.ensureVisible(
+        heading,
+        duration: const Duration(milliseconds: 280),
+        curve: Curves.easeOutCubic,
+      );
+    }
+  }
 
+  Widget _statistics(double inset) {
     final ids = List.generate(widget.imagePaths.length, _photoId);
     final counts = _likes.map((id, like) => MapEntry(id, like.count));
     final ranked = rankAlbumPhotos(ids, counts);
@@ -252,53 +272,98 @@ class _FullAlbumPageState extends State<FullAlbumPage> {
     final leaders = ranked.where(
       (index) => highest > 0 && counts[ids[index]] == highest,
     );
-    final leaderLabel = leaders.isEmpty
+    final leaderLabel = _loading
+        ? 'Đang tải lượt yêu thích…'
+        : _loadFailed
+        ? 'Chưa tải được lượt yêu thích.'
+        : leaders.isEmpty
         ? 'Chưa có ảnh nào được thả tim.'
         : leaders.length == 1
         ? 'Ảnh ${leaders.first + 1} được yêu thích nhất · $highest lượt'
         : '${leaders.length} ảnh đồng hạng nhất · $highest lượt mỗi ảnh';
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (context) => FractionallySizedBox(
-        heightFactor: 0.82,
-        child: Column(
-          children: [
-            ListTile(
-              title: const Text('Thống kê lượt yêu thích'),
-              subtitle: Text('$leaderLabel\nSắp xếp từ nhiều đến ít lượt tim'),
-              trailing: IconButton(
-                tooltip: 'Đóng thống kê',
-                icon: const Icon(Icons.close),
-                onPressed: () => Navigator.of(context).pop(),
-              ),
-            ),
-            Expanded(
-              child: ListView.builder(
-                itemCount: ranked.length,
-                itemBuilder: (context, row) {
-                  final index = ranked[row];
-                  final count = counts[ids[index]] ?? 0;
-                  return ListTile(
-                    leading: ClipRRect(
-                      borderRadius: BorderRadius.circular(6),
-                      child: Image.asset(
-                        widget.thumbnailPaths[index],
-                        width: 44,
-                        height: 44,
-                        fit: BoxFit.cover,
-                      ),
+    const previewCount = 3;
+    final visibleRows = _loading || _loadFailed
+        ? 0
+        : _showAllRanks
+        ? ranked.length
+        : ranked.take(previewCount).length;
+
+    return SliverPadding(
+      padding: EdgeInsets.fromLTRB(inset, 0, inset, 20),
+      sliver: SliverMainAxisGroup(
+        slivers: [
+          SliverToBoxAdapter(
+            child: Padding(
+              key: _statisticsHeading,
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Thống kê lượt yêu thích',
+                    style: TextStyle(
+                      color: _albumInk,
+                      fontSize: 24,
+                      fontWeight: FontWeight.w700,
                     ),
-                    title: Text('Ảnh ${index + 1}'),
-                    trailing: Text('$count lượt tim'),
-                    selected: highest > 0 && count == highest,
-                  );
-                },
+                  ),
+                  Text(leaderLabel, style: const TextStyle(color: _albumInk)),
+                ],
               ),
             ),
-          ],
-        ),
+          ),
+          SliverList.builder(
+            itemCount: visibleRows,
+            itemBuilder: (context, row) {
+              final index = ranked[row];
+              final count = counts[ids[index]] ?? 0;
+              final isLeader = highest > 0 && count == highest;
+              return Card(
+                color: isLeader
+                    ? const Color(0xFFF2E7DA)
+                    : const Color(0xFFFFFCF7),
+                elevation: 0,
+                margin: const EdgeInsets.only(bottom: 4),
+                child: ListTile(
+                  onTap: () => _openPhoto(index),
+                  leading: ClipRRect(
+                    borderRadius: BorderRadius.circular(6),
+                    child: Image.asset(
+                      widget.thumbnailPaths[index],
+                      width: 44,
+                      height: 44,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                  title: Text(
+                    isLeader ? '🥇 Ảnh ${index + 1}' : 'Ảnh ${index + 1}',
+                  ),
+                  textColor: _albumInk,
+                  trailing: Text('$count lượt tim'),
+                ),
+              );
+            },
+          ),
+          if (visibleRows > 0 && ranked.length > previewCount)
+            SliverToBoxAdapter(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: () {
+                    setState(() => _showAllRanks = !_showAllRanks);
+                    if (!_showAllRanks) _scrollToStatistics();
+                  },
+                  icon: Icon(
+                    _showAllRanks ? Icons.expand_less : Icons.expand_more,
+                  ),
+                  label: Text(
+                    _showAllRanks ? 'Thu gọn' : 'Xem toàn bộ bảng xếp hạng',
+                  ),
+                  style: TextButton.styleFrom(foregroundColor: _albumInk),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -450,9 +515,7 @@ class _FullAlbumPageState extends State<FullAlbumPage> {
           IconButton(
             tooltip: 'Thống kê lượt yêu thích',
             icon: const Text('🥇', style: TextStyle(fontSize: 23)),
-            onPressed: _loading || _loadFailed || _saving.isNotEmpty
-                ? null
-                : _openStatistics,
+            onPressed: _scrollToStatistics,
           ),
           const SizedBox(width: 8),
         ],
@@ -468,6 +531,7 @@ class _FullAlbumPageState extends State<FullAlbumPage> {
                 final inset = wide ? 28.0 : 14.0;
                 final spacing = wide ? 18.0 : 10.0;
                 return CustomScrollView(
+                  controller: _albumScroll,
                   slivers: [
                     if (_loading)
                       const SliverToBoxAdapter(
@@ -487,6 +551,7 @@ class _FullAlbumPageState extends State<FullAlbumPage> {
                       padding: EdgeInsets.fromLTRB(inset, 16, inset, 20),
                       sliver: SliverToBoxAdapter(child: _header(context, wide)),
                     ),
+                    _statistics(inset),
                     SliverPadding(
                       padding: EdgeInsets.fromLTRB(inset, 0, inset, 24),
                       sliver: SliverGrid.builder(

@@ -3,10 +3,11 @@ set -euo pipefail
 
 export PATH="${PWD}/.flutter-sdk/bin:${PATH}"
 
-# Use the deployed backend unless this Vercel project overrides API_BASE_URL.
+# Serve the public website and API from the same domain.
 BUILD_ARGS=(
   build web --release --no-pub
-  "--dart-define=API_BASE_URL=${API_BASE_URL:-https://webcuoi-khac-chinh.vercel.app/api}"
+  "--dart-define=API_BASE_URL=${API_BASE_URL:-https://webcuoihuonggiangquocviet.vercel.app/api}"
+  "--dart-define=INVITATION_SLUG=${INVITATION_SLUG:-quoc-viet-huong-giang}"
 )
 
 flutter "${BUILD_ARGS[@]}"

@@ -1,95 +1,39 @@
-# Deploy frontend lên Vercel
+﻿# Triển khai thiệp cưới lên Vercel
 
-Frontend: `https://webcuoikhacchinh-webcuoi.vercel.app`.
-Frontend đang mở theo log trình duyệt: `https://webcuoikhacchinh-webcuoi-92e7-mocha.vercel.app`.
-Backend: `https://webcuoi-khac-chinh.vercel.app`.
-API base URL: `https://webcuoi-khac-chinh.vercel.app/api`.
+Domain chính: `https://webcuoihuonggiangquocviet.vercel.app`.
+Flutter Web phục vụ tại `/` và Express phục vụ tại `/api` trên cùng domain.
 
-Hai domain thuộc hai project khác nhau. Không đặt `API_BASE_URL` bằng domain
-frontend: `/api/health` trên frontend bị SPA rewrite thành trang HTML Flutter,
-không phải phản hồi JSON của backend.
+## Cấu hình project
 
-## Project frontend
+- Đưa cấu hình mới lên nhánh Production đã kết nối với Vercel. Trong deployment, kiểm tra commit có cả `vercel.json` ở gốc và `api/router.js`.
+- Đặt **Root Directory** tại gốc repository, nơi chứa `vercel.json`, `api/`, `server/` và `webcuoigiangviet/`.
+- Chọn Framework Preset **Other**. Dùng lệnh cài đặt, lệnh build và thư mục đầu ra trong `vercel.json` ở gốc repository.
+- Gán domain `webcuoihuonggiangquocviet.vercel.app` cho project.
+- Đặt `MONGODB_URI` và các biến SMTP hoặc quản trị cần thiết trong **Environment Variables** của Vercel. Tên biến có trong `server/.env.example`.
+- Bản build mặc định dùng `API_BASE_URL=https://webcuoihuonggiangquocviet.vercel.app/api` và mã thiệp `quoc-viet-huong-giang`. Kiểm tra các biến ghi đè `API_BASE_URL`, `INVITATION_SLUG` và `CORS_ORIGINS` nếu project đã có cấu hình cũ.
+- Database production cần bản ghi thiệp `quoc-viet-huong-giang`. Lệnh `npm run seed:wedding-album` trong `server/` tạo bản ghi nếu còn thiếu, bằng kết nối MongoDB của môi trường đang chạy lệnh.
 
-Import repository vào một project Vercel riêng, với Root Directory là `webcuoi`
-(thư mục chứa `pubspec.yaml`). Chọn Framework Preset `Other`.
+## Chạy local
 
-File `vercel.json` đã cấu hình:
-
-- Install Command: `bash scripts/vercel-install.sh`
-- Build Command: `bash scripts/vercel-build.sh`
-- Output Directory: `build/web`
-
-Script build mặc định dùng backend ở trên. Có thể ghi đè bằng biến môi trường
-`API_BASE_URL` trên project frontend; giá trị phải bao gồm `/api`.
-Sau khi thay đổi URL, build/deploy lại frontend.
-
-Nếu đã đặt biến này trên Vercel, kiểm tra giá trị trong môi trường Production:
-
-```text
-API_BASE_URL=https://webcuoi-khac-chinh.vercel.app/api
-```
-
-Giá trị trên Vercel ghi đè mặc định trong code và được nhúng vào Flutter lúc build.
-
-## CORS trên backend
-
-Trên project backend phục vụ `https://webcuoi-khac-chinh.vercel.app`
-(Root Directory: `server`), vào Settings → Environment Variables và thêm origin frontend vào `CORS_ORIGINS`
-của môi trường Production. Ví dụ nếu giữ các origin mặc định đang dùng:
-
-```text
-CORS_ORIGINS=http://localhost:3000,http://localhost:5000,http://localhost:8080,https://webcuoi-khac-chinh.vercel.app,https://webcuoikhacchinh-webcuoi.vercel.app,https://webcuoikhacchinh-webcuoi-92e7-mocha.vercel.app
-```
-
-Nếu cấu hình hiện tại có origin khác, giữ chúng và thêm domain frontend ở cuối,
-phân tách bằng dấu phẩy. Origin không chứa `/api` hoặc dấu `/` cuối.
-
-CORS đối chiếu chính xác origin mà trình duyệt gửi. Domain có hậu tố
-`-92e7-mocha` là origin khác với domain không có hậu tố, nên cần khai báo cả hai
-nếu sử dụng cả hai địa chỉ. Khi đổi domain frontend, thêm đúng origin mới vào danh sách.
-
-Sửa `server/.env` chỉ thay đổi cấu hình local; thao tác đó không cập nhật biến môi
-trường trên Vercel. Cần cập nhật `CORS_ORIGINS` trực tiếp trong project backend
-trên Vercel rồi redeploy để bản online nhận cấu hình mới.
-
-`CORS_ORIGINS` trên Vercel thay thế toàn bộ danh sách mặc định trong
-`server/src/app.js`. Sửa danh sách mặc định trong code sẽ không có tác dụng nếu
-biến môi trường vẫn chứa danh sách cũ. Sau khi cập nhật biến, redeploy **backend**
-từ commit mới nhất; chỉ redeploy frontend không cập nhật CORS của API.
-
-## Chạy trên máy với backend đã deploy
-
-Trong thư mục `webcuoi`:
+Khởi động API trong thư mục `server`:
 
 ```powershell
-flutter run -d chrome --web-port=8080 --dart-define=API_BASE_URL=https://webcuoi-khac-chinh.vercel.app/api
+npm run dev
 ```
 
-Build thủ công để deploy static:
+Trong VS Code, chọn **Thiệp cưới local (Chrome)** hoặc chạy từ thư mục Flutter:
 
 ```powershell
-flutter build web --release --dart-define=API_BASE_URL=https://webcuoi-khac-chinh.vercel.app/api
+flutter run -d chrome --web-port=8080 --dart-define=API_BASE_URL=http://localhost:3000/api
 ```
 
-## Kiểm tra sau khi deploy
-
-- Backend: `GET https://webcuoi-khac-chinh.vercel.app/api/health` trả HTTP 200,
-  `Content-Type: application/json` và `{"success":true,"status":"ok"}`.
-- Mở domain frontend và kiểm tra tải sổ lưu bút, địa điểm.
-- Network của trình duyệt phải gọi đúng backend, không bị lỗi CORS.
-- Thiệp `minimalism-nau-demo` phải tồn tại trong database để các API của frontend hoạt động.
-
-Kiểm tra preflight mà không ghi dữ liệu vào database:
+## Kiểm tra sau khi triển khai
 
 ```powershell
-curl.exe -i -X OPTIONS "https://webcuoi-khac-chinh.vercel.app/api/invitations/minimalism-nau-demo/guestbook" --header "Origin: https://webcuoikhacchinh-webcuoi-92e7-mocha.vercel.app" --header "Access-Control-Request-Method: POST" --header "Access-Control-Request-Headers: content-type"
+curl.exe -i https://webcuoihuonggiangquocviet.vercel.app/api/health
+curl.exe -i "https://webcuoihuonggiangquocviet.vercel.app/api/invitations/quoc-viet-huong-giang/album/likes?visitorId=00000000000000000000000000000000"
 ```
 
-Phản hồi phải có `Access-Control-Allow-Origin: https://webcuoikhacchinh-webcuoi-92e7-mocha.vercel.app`
-và cho phép method `POST`, header `Content-Type`. HTTP 204 mà thiếu
-`Access-Control-Allow-Origin` vẫn bị trình duyệt chặn.
+Hai URL API cần trả HTTP 200 với JSON. Mở trang chủ để kiểm tra ảnh chia sẻ, sổ lưu bút và bảng lượt yêu thích.
 
-Nếu health trả HTTP 503, kiểm tra Runtime Logs của backend, biến `MONGODB_URI`
-trên Vercel và quyền kết nối MongoDB Atlas. Đây là lỗi backend/database cần xử lý
-riêng; đổi URL frontend không khắc phục được.
+Nếu trang chủ trả `application/javascript` chứa mã `server/index.js` và `/api/health` trả `NOT_FOUND`, hãy kiểm tra lại Root Directory và Output Directory của project. Trang chủ phải trả HTML từ bản build Flutter. Đổi Root Directory xong cần triển khai lại từ commit chứa cấu hình mới.

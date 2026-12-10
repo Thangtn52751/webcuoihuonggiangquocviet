@@ -73,7 +73,9 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final firstPhoto = find.byTooltip('Xem chi tiết ảnh 1');
+      final firstPhoto = find.text('🥇 Ảnh 1');
+      expect(find.text('Thống kê lượt yêu thích'), findsOneWidget);
+      expect(find.byType(BottomSheet), findsNothing);
       await tester.ensureVisible(firstPhoto);
       await tester.pumpAndSettle();
       await tester.tap(firstPhoto);
@@ -93,9 +95,10 @@ void main() {
       final zero = find.text('0 lượt tim');
       final three = find.text('3 lượt tim');
       expect(tester.getCenter(three).dy, lessThan(tester.getCenter(zero).dy));
-      await tester.tap(find.byTooltip('Đóng thống kê'));
+      expect(find.byType(BottomSheet), findsNothing);
+      await tester.tap(firstPhoto);
       await tester.pumpAndSettle();
-      await tester.tap(find.byIcon(Icons.favorite_rounded));
+      await tester.tap(inDetail(find.byIcon(Icons.favorite_rounded)));
       await tester.pumpAndSettle();
       expect(ownLike, isFalse);
     }, () => client);

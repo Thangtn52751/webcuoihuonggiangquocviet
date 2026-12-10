@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci --prefix server --omit=dev && cd webcuoigiangviet/webcuoi && bash scripts/vercel-install.sh",
+  "buildCommand": "cd webcuoigiangviet/webcuoi && bash scripts/vercel-build.sh",
+  "outputDirectory": "webcuoigiangviet/webcuoi/build/web",
+  "routes": [
+    {
+      "src": "^/api/(.*)$",
+      "dest": "/api/router?__webcuoi_api_path=$1"
+    },
+    { "handle": "filesystem" }
+  ]
+}
