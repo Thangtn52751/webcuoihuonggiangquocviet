@@ -100,16 +100,16 @@ class VenueSection extends StatefulWidget {
     VenuePlace(
       side: 'groom',
       title: 'Địa chỉ nhà trai',
-      address: '300 Đ. Thân Công Tài',
-      latitude: 21.212936479442916,
-      longitude: 106.09532359291711,
+      address: 'Thôn Mỹ Xuyên , Xã trung kênh . Thành phố  Bắc Ninh',
+      latitude: 21.03677214892974,
+      longitude: 106.27506491211413,
     ),
     VenuePlace(
       side: 'bride',
       title: 'Địa chỉ nhà gái',
-      address: 'Tổ Dân Phố Dĩnh Sơn, Phường Vân Hà, Thành phố Bắc Ninh',
-      latitude: 21.256900289911776,
-      longitude: 106.05149489064672,
+      address: 'Nhà văn hoá thôn Đông Thành, xã Hát Môn, Hà Nội',
+      latitude: 21.1367134,
+      longitude: 105.6213479,
     ),
   ];
 

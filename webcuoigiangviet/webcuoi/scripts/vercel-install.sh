@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 
 stage="locating the repository"
-trap 'status=$?; printf "Vercel install failed at %s (exit %s). Check the error immediately above.\n" "$stage" "$status" >&2; exit "$status"' ERR
+trap 'status=$?; printf "Vercel install failed at %s (exit %s), command: %s\n" "$stage" "$status" "$BASH_COMMAND" >&2; exit "$status"' ERR
 
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 project_dir="$(cd -- "$script_dir/.." && pwd)"

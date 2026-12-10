@@ -38,4 +38,4 @@ Hai URL API cần trả HTTP 200 với JSON. Mở trang chủ để kiểm tra �
 
 Nếu trang chủ trả `application/javascript` chứa mã `server/index.js` và `/api/health` trả `NOT_FOUND`, hãy kiểm tra lại Root Directory và Output Directory của project. Trang chủ phải trả HTML từ bản build Flutter. Đổi Root Directory xong cần triển khai lại từ commit chứa cấu hình mới.
 
-Lệnh cài đặt hiện tại là `bash webcuoigiangviet/webcuoi/scripts/vercel-install.sh`. Nếu Build Logs vẫn hiện lệnh `npm ci --prefix server` hoặc `cd server && npm ci ...`, kiểm tra commit đang deploy và tắt **Install Command Override**. Log mới có bốn bước đánh số và ghi rõ bước thất bại cùng mã thoát.
+Lệnh cài đặt trong `vercel.json` in thư mục làm việc và kiểm tra đường dẫn script trước khi gọi Bash. Trên Vercel, để trống **Root Directory** để dùng gốc repository. Tắt **Install Command Override** để dùng lệnh trong commit mới. Nếu script đã bắt đầu chạy, log có bốn bước đánh số và ghi rõ bước, lệnh thất bại cùng mã thoát.
