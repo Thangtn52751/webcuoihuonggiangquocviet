@@ -20,12 +20,15 @@ const configuredOrigins = (
     'http://localhost:5000',
     'http://localhost:8080',
     'https://webcuoihuonggiangquocviet.vercel.app',
-    'https://webcuoihuonggiangquocviet-webcuoi-beige.vercel.app',
   ].join(',')
 )
   .split(',')
   .map((origin) => origin.trim().replace(/\/+$/, ''))
   .filter(Boolean);
+
+// Keep the wedding frontend reachable when deployment-specific origins are configured.
+const weddingFrontend = 'https://webcuoihuonggiangquocviet-webcuoi-beige.vercel.app';
+if (!configuredOrigins.includes(weddingFrontend)) configuredOrigins.push(weddingFrontend);
 
 app.disable('x-powered-by');
 
