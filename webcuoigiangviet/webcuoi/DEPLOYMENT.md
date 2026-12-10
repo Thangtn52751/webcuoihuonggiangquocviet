@@ -38,4 +38,4 @@ Hai URL API cần trả HTTP 200 với JSON. Mở trang chủ để kiểm tra �
 
 Nếu trang chủ trả `application/javascript` chứa mã `server/index.js` và `/api/health` trả `NOT_FOUND`, hãy kiểm tra lại Root Directory và Output Directory của project. Trang chủ phải trả HTML từ bản build Flutter. Đổi Root Directory xong cần triển khai lại từ commit chứa cấu hình mới.
 
-Nếu Build Logs vẫn hiện lệnh cũ `npm ci --prefix server`, deployment đang dùng commit cũ hoặc **Install Command Override** trong Vercel. Tắt override này để Vercel dùng lệnh trong `vercel.json`. Lệnh mới vào thẳng thư mục `server/` để đọc `package-lock.json`, rồi mới cài Flutter.
+Lệnh cài đặt hiện tại là `bash webcuoigiangviet/webcuoi/scripts/vercel-install.sh`. Nếu Build Logs vẫn hiện lệnh `npm ci --prefix server` hoặc `cd server && npm ci ...`, kiểm tra commit đang deploy và tắt **Install Command Override**. Log mới có bốn bước đánh số và ghi rõ bước thất bại cùng mã thoát.
