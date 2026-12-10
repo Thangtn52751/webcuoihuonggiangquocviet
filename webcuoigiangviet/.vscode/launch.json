@@ -1,0 +1,18 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Thiệp cưới local (Chrome)",
+      "type": "dart",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/webcuoi",
+      "program": "${workspaceFolder}/webcuoi/lib/main.dart",
+      "deviceId": "chrome",
+      "toolArgs": [
+        "--web-port=8080",
+        "--dart-define=API_BASE_URL=http://localhost:3000/api",
+        "--dart-define=INVITATION_SLUG=quoc-viet-huong-giang"
+      ]
+    }
+  ]
+}
