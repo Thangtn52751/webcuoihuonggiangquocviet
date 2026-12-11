@@ -5,12 +5,12 @@ import 'package:webcuoi/features/wedding_invitation/presentation/widgets/invitat
 
 const _fullImages = [
   'assets/images/couple/full/img_5425.webp',
-  'assets/images/couple/full/img_5461.webp',
+  'assets/images/couple/full/img_5427.webp',
   'assets/images/couple/full/img_5725.webp',
 ];
 const _thumbnails = [
   'assets/images/couple/thumbnails/img_5425.webp',
-  'assets/images/couple/thumbnails/img_5461.webp',
+  'assets/images/couple/thumbnails/img_5427.webp',
   'assets/images/couple/thumbnails/img_5725.webp',
 ];
 

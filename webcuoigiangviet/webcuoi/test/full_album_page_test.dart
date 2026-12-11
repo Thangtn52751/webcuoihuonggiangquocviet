@@ -63,11 +63,11 @@ void main() {
           home: FullAlbumPage(
             imagePaths: [
               'assets/images/couple/full/img_5425.webp',
-              'assets/images/couple/full/img_5461.webp',
+              'assets/images/couple/full/img_5427.webp',
             ],
             thumbnailPaths: [
               'assets/images/couple/thumbnails/img_5425.webp',
-              'assets/images/couple/thumbnails/img_5461.webp',
+              'assets/images/couple/thumbnails/img_5427.webp',
             ],
           ),
         ),
