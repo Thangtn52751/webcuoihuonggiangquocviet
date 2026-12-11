@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "pwd && (test -f webcuoigiangviet/webcuoi/scripts/vercel-install.sh || { echo 'Flutter install script missing. Set Vercel Root Directory to the repository root.' >&2; exit 1; }) && (command -v bash >/dev/null || { echo 'Bash is missing from the Vercel build environment.' >&2; exit 1; }) && bash webcuoigiangviet/webcuoi/scripts/vercel-install.sh",
+  "installCommand": "pwd && (test -f webcuoigiangviet/webcuoi/scripts/vercel-install.sh || { echo 'Set Vercel Root Directory to the repository root.' >&2; exit 1; }) && bash webcuoigiangviet/webcuoi/scripts/vercel-install.sh",
   "buildCommand": "cd webcuoigiangviet/webcuoi && bash scripts/vercel-build.sh",
   "outputDirectory": "webcuoigiangviet/webcuoi/build/web",
   "routes": [
